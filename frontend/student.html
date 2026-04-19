@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal | Secure Attendance System</title>
+    <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=JetBrains+Mono&family=Playfair+Display:ital@1&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #E4E3E0; color: #141414; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .scan-line {
+            background: linear-gradient(to bottom, transparent, rgba(20, 20, 20, 0.2), transparent);
+            height: 100%;
+            width: 100%;
+            position: absolute;
+            top: -100%;
+            animation: scan 3s linear infinite;
+        }
+        @keyframes scan {
+            0% { top: -100%; }
+            100% { top: 100%; }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+    <div id="app" class="max-w-4xl mx-auto space-y-8">
+        <!-- Login View -->
+        <div id="login-view" class="max-w-md mx-auto py-20">
+            <div class="border border-[#141414] p-8 bg-white/50 space-y-8 shadow-2xl">
+                <div class="text-center space-y-4">
+                    <h1 class="text-2xl font-serif italic">Secure Attendance System</h1>
+                    <p class="text-[10px] font-mono uppercase opacity-50">Identity Verification Required</p>
+                </div>
+
+                <form id="login-form" class="space-y-6">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-mono uppercase opacity-50">College ID</label>
+                        <input type="text" id="identifier" required class="w-full bg-transparent border-b border-[#141414] py-2 text-sm focus:outline-none" placeholder="2024CS001">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-mono uppercase opacity-50">Password</label>
+                        <input type="password" id="password" required class="w-full bg-transparent border-b border-[#141414] py-2 text-sm focus:outline-none" placeholder="••••••••">
+                    </div>
+                    <button type="submit" id="submit-btn" class="w-full bg-[#141414] text-[#E4E3E0] py-3 text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-opacity">Establish Session</button>
+                </form>
+                <p id="login-error" class="text-[10px] font-mono uppercase text-red-600 text-center hidden"></p>
+                <p id="login-success" class="text-[10px] font-mono uppercase text-green-600 text-center hidden"></p>
+            </div>
+        </div>
+
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="hidden space-y-8">
+            <div class="flex justify-between items-end border-b border-[#141414] pb-4">
+                <div>
+                    <h2 class="font-serif italic text-3xl">Attendance Terminal</h2>
+                    <button id="logout-btn" class="text-[9px] font-mono uppercase opacity-50 hover:opacity-100 underline">Terminate Session</button>
+                </div>
+                <div id="gps-status" class="text-[10px] font-mono uppercase opacity-50">GPS: Awaiting Signal</div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <div class="relative aspect-video bg-[#141414] border border-[#141414] overflow-hidden">
+                        <video id="video-feed" autoplay muted playsinline class="w-full h-full object-cover grayscale"></video>
+                        <div class="absolute inset-0 pointer-events-none">
+                            <div class="scan-line"></div>
+                        </div>
+                        <div id="blink-prompt" class="absolute inset-0 flex items-center justify-center bg-[#141414]/80 text-[#E4E3E0] hidden">
+                            <div class="text-center space-y-2">
+                                <div class="text-4xl font-serif italic">Please Blink</div>
+                                <div class="text-[10px] font-mono uppercase tracking-[0.3em]">Capturing Liveness</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 border border-[#141414] bg-white/30 space-y-6">
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-mono uppercase opacity-50">Select Subject (Geofence)</label>
+                            <select id="classroom-select" class="w-full bg-transparent border-b border-[#141414] py-2 text-sm focus:outline-none appearance-none cursor-pointer">
+                                <option value="">-- Select Active Session --</option>
+                            </select>
+                        </div>
+                        <button id="mark-btn" class="w-full bg-[#141414] text-[#E4E3E0] py-4 text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-all">Mark Attendance</button>
+                    </div>
+                </div>
+
+                <div class="border border-[#141414] p-8 flex flex-col items-center justify-center text-center space-y-6 bg-white/10">
+                    <div id="status-icon" class="w-16 h-16 border border-[#141414]/20 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    </div>
+                    <p id="status-message" class="text-xs opacity-50 leading-relaxed uppercase font-mono">Awaiting biometric input.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="js/student.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId}
+    // Fields:
+    //   - name: string (required, 1-100 chars)
+    //   - role: string (required, 'admin' or 'student')
+    //   - identifier: string (required, email or college_id)
+    //   - hashed_password: string (required)
+    //   - face_encoding: number[] (optional, 128 floats)
+    //   - created_at: string (ISO 8601)
+    //
+    // Collection: classrooms
+    // Document ID: {classroomId}
+    // Fields:
+    //   - name: string (required, 1-100 chars)
+    //   - latitude: number (required)
+    //   - longitude: number (required)
+    //   - radius_meters: int (required, > 0)
+    //   - admin_id: string (required)
+    //   - created_at: string (ISO 8601)
+    //
+    // Collection: attendance_logs
+    // Document ID: {logId}
+    // Fields:
+    //   - student_id: string (required)
+    //   - classroom_id: string (required)
+    //   - timestamp: string (ISO 8601)
+    //   - lat: number (required)
+    //   - lng: number (required)
+    //   - status: string (required, 'present', 'absent', 'late')
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "spratiksaha@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string && dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasOnlyAllowedFields(['name', 'role', 'identifier', 'hashed_password', 'face_encoding', 'created_at']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.role in ['admin', 'student'] &&
+             data.identifier is string && data.identifier.size() > 0 && data.identifier.size() <= 100 &&
+             data.hashed_password is string &&
+             (!('face_encoding' in data) || (data.face_encoding is list && data.face_encoding.size() <= 128)) &&
+             isValidDateString(data.created_at);
+    }
+
+    function isValidClassroom(data) {
+      return hasOnlyAllowedFields(['name', 'latitude', 'longitude', 'radius_meters', 'admin_id', 'created_at']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.latitude is number &&
+             data.longitude is number &&
+             data.radius_meters is int && data.radius_meters > 0 &&
+             data.admin_id is string &&
+             isValidDateString(data.created_at);
+    }
+
+    function isValidAttendanceLog(data) {
+      return hasOnlyAllowedFields(['student_id', 'classroom_id', 'timestamp', 'lat', 'lng', 'status']) &&
+             data.student_id is string &&
+             data.classroom_id is string &&
+             isValidDateString(data.timestamp) &&
+             data.lat is number &&
+             data.lng is number &&
+             data.status in ['present', 'absent', 'late'];
+    }
+
+    // ===============================================================
+    // Rules (Optimized for Preview Environment)
+    // ===============================================================
+    // NOTE: In this preview environment, the backend uses the Client SDK without 
+    // authentication due to Admin SDK restrictions. Therefore, rules are set to 
+    // 'allow read, write: if true' to ensure functionality. 
+    // CRITICAL: For production, you MUST use the Admin SDK or implement 
+    // proper authentication for the backend and harden these rules.
+
+    match /users/{userId} {
+      allow read, write: if true;
+    }
+
+    match /classrooms/{classroomId} {
+      allow read, write: if true;
+    }
+
+    match /attendance_logs/{logId} {
+      allow read, write: if true;
+    }
+  }
+}

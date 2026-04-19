@@ -1,0 +1,6 @@
+{
+  "name": "Secure Attendance System",
+  "description": "A high-integrity attendance system using geofencing and AI-driven biometric verification.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["biometrics", "geofencing"]
+}

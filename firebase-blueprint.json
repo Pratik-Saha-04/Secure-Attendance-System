@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "System user (Admin or Student)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "student"] },
+        "identifier": { "type": "string", "description": "Email for admin, college_id for student" },
+        "face_encoding": { "type": "array", "items": { "type": "number" }, "description": "Biometric vector" },
+        "photoURL": { "type": "string", "format": "uri" }
+      },
+      "required": ["uid", "name", "role", "identifier"]
+    },
+    "Classroom": {
+      "title": "Classroom",
+      "description": "Geofenced area for attendance",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "radius_meters": { "type": "integer" },
+        "admin_id": { "type": "string" }
+      },
+      "required": ["name", "latitude", "longitude", "radius_meters", "admin_id"]
+    },
+    "AttendanceLog": {
+      "title": "AttendanceLog",
+      "description": "Record of student attendance",
+      "type": "object",
+      "properties": {
+        "student_id": { "type": "string" },
+        "classroom_id": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "status": { "type": "string", "enum": ["present", "absent", "late"] }
+      },
+      "required": ["student_id", "classroom_id", "timestamp", "lat", "lng", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/classrooms/{classroomId}": {
+      "schema": "Classroom",
+      "description": "Classroom definitions"
+    },
+    "/attendance_logs/{logId}": {
+      "schema": "AttendanceLog",
+      "description": "Attendance records"
+    }
+  }
+}

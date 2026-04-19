@@ -1,5 +1,4 @@
-
-#HOST link - https://pratik011-secure-attendance-system-live.hf.space
+HOST link - https://pratik011-secure-attendance-system-live.hf.space
 
 ## Run Locally
 
